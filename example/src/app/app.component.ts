@@ -1,6 +1,8 @@
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
+  imports: [RouterLink, RouterLinkActive, RouterOutlet],
   selector: 'my-app',
   styles: [
     `

@@ -1,7 +1,10 @@
+import { CommonModule } from '@angular/common';
+import { LazyLoadImageDirective } from 'ng-lazyload-image';
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { Subject } from 'rxjs';
 
 @Component({
+  imports: [CommonModule, LazyLoadImageDirective],
   selector: 'custom-observer',
   styles: [
     `
