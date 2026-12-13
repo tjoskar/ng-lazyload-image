@@ -1,9 +1,6 @@
-import { HttpClientModule } from '@angular/common/http';
-import { NgModule } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
-import { RouterModule } from '@angular/router';
-import { Attributes, IntersectionObserverHooks, LazyLoadImageModule, LAZYLOAD_IMAGE_HOOKS } from 'ng-lazyload-image';
-import { AppComponent } from './app.component';
+import { ApplicationConfig } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { Attributes, IntersectionObserverHooks, provideLazyLoadImage } from 'ng-lazyload-image';
 import { AsyncImagesComponent } from './pages/async-images.component';
 import { BgImageComponent } from './pages/bg-image.component';
 import { BigImagesComponent } from './pages/big-images.component';
@@ -21,36 +18,15 @@ import { ScrollContainerComponent } from './pages/scroll-container.component';
  * Just a silly example to demonstrate hooks
  */
 export class LazyLoadImageHooks extends IntersectionObserverHooks {
-  onAttributeChange(newAttributes: Attributes) {
+  override onAttributeChange(newAttributes: Attributes) {
     console.log(`New attributes: ${newAttributes}`);
   }
 }
 
-@NgModule({
-  declarations: [
-    AppComponent,
-    FadeInImageComponent,
-    BgImageComponent,
-    DefaultImageComponent,
-    PixelatedImageComponent,
-    ScrollContainerComponent,
-    ChangeImageComponent,
-    OnStateChangeComponent,
-    ResponsiveImageComponent,
-    BigImagesComponent,
-    AsyncImagesComponent,
-    CustomObserverComponent,
-    OffsetComponent,
-  ],
-  imports: [
-    BrowserModule,
-    HttpClientModule,
-    RouterModule.forRoot([
-      {
-        path: '',
-        redirectTo: '/fade-in-image',
-        pathMatch: 'full',
-      },
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideRouter([
+      { path: '', redirectTo: '/fade-in-image', pathMatch: 'full' },
       { path: 'change-image', component: ChangeImageComponent },
       { path: 'fade-in-image', component: FadeInImageComponent },
       { path: 'bg-image', component: BgImageComponent },
@@ -64,9 +40,6 @@ export class LazyLoadImageHooks extends IntersectionObserverHooks {
       { path: 'custom-observer', component: CustomObserverComponent },
       { path: 'offset', component: OffsetComponent },
     ]),
-    LazyLoadImageModule,
+    provideLazyLoadImage(LazyLoadImageHooks),
   ],
-  providers: [{ provide: LAZYLOAD_IMAGE_HOOKS, useClass: LazyLoadImageHooks }],
-  bootstrap: [AppComponent],
-})
-export class AppModule {}
+};

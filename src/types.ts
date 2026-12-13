@@ -57,9 +57,17 @@ export type Attributes<T = any> = {
 export abstract class Hooks<E = unknown> {
   navigator?: Navigator = getNavigator();
   protected platformId!: Object;
+  protected userAgent?: string;
 
   setPlatformId(platformId: Object) {
     this.platformId = platformId;
+  }
+
+  /**
+   * The user agent of the incoming request. Only available when rendering on the server.
+   */
+  setUserAgent(userAgent?: string) {
+    this.userAgent = userAgent;
   }
 
   abstract getObservable(attributes: Attributes): Observable<E>;

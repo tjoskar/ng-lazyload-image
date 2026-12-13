@@ -9,7 +9,7 @@ export class ScrollHooks extends SharedHooks<Event | string> {
   private readonly scrollListeners = new WeakMap<any, Observable<any>>();
 
   getObservable(attributes: Attributes<Event | string>): Observable<Event | string> {
-    if (this.skipLazyLoading(attributes)) {
+    if (this.skipLazyLoading(attributes) || this.isServer()) {
       return of('load');
     } else if (attributes.customObservable) {
       return attributes.customObservable.pipe(startWith(''));
@@ -20,6 +20,9 @@ export class ScrollHooks extends SharedHooks<Event | string> {
   }
 
   isVisible(event: Event | string, attributes: Attributes): boolean {
+    if (this.isServer()) {
+      return true;
+    }
     const elementBounds = Rect.fromElement(attributes.element);
     if (elementBounds === Rect.empty) {
       return false;

@@ -1,6 +1,9 @@
+import { CommonModule } from '@angular/common';
+import { LazyLoadImageDirective } from 'ng-lazyload-image';
 import { Component, ChangeDetectionStrategy, ElementRef } from '@angular/core';
 
 @Component({
+  imports: [CommonModule, LazyLoadImageDirective],
   selector: 'scroll-container',
   styles: [
     `

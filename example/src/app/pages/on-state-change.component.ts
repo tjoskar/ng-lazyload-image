@@ -1,7 +1,10 @@
+import { CommonModule } from '@angular/common';
+import { LazyLoadImageDirective } from 'ng-lazyload-image';
 import { Component, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { StateChange } from 'ng-lazyload-image';
 
 @Component({
+  imports: [CommonModule, LazyLoadImageDirective],
   selector: 'default-image',
   styles: [
     `

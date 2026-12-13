@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  # The library is compiled against the oldest supported Angular (21).
+  # The compiled output works with newer versions too, see the `latest` and `example` jobs.
+  test:
+    name: Test and build (Angular 21)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm test
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+
+  latest:
+    name: Test and build (latest Angular)
+    runs-on: ubuntu-latest
+    # Early warning for new Angular releases. It installs unpinned `latest` packages, so a new
+    # release can fail the job without anything being wrong in this repo; it should not block merges.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Install the latest Angular
+        run: >
+          npm install --no-save --legacy-peer-deps
+          @angular/common@latest @angular/compiler@latest @angular/core@latest
+          @angular/platform-browser@latest @angular/compiler-cli@latest
+          ng-packagr@latest typescript@6
+      - run: npm test
+      - run: npm run build
+
+  example:
+    name: Example app (Angular ${{ matrix.angular }})
+    needs: test
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        angular: [21, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - name: Install example dependencies
+        working-directory: example
+        run: npm ci
+      - name: Use Angular ${{ matrix.angular }}
+        if: matrix.angular != 22
+        working-directory: example
+        run: >
+          npm install --no-save --legacy-peer-deps
+          @angular/common@${{ matrix.angular }} @angular/compiler@${{ matrix.angular }}
+          @angular/core@${{ matrix.angular }} @angular/platform-browser@${{ matrix.angular }}
+          @angular/router@${{ matrix.angular }} @angular/build@${{ matrix.angular }}
+          @angular/cli@${{ matrix.angular }} @angular/compiler-cli@${{ matrix.angular }}
+          typescript@~5.9
+      - name: Build example
+        working-directory: example
+        run: npx ng build

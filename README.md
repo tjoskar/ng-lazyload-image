@@ -6,12 +6,12 @@
 ![npm](https://img.shields.io/npm/dw/ng-lazyload-image.svg)
 [![npm version](https://badge.fury.io/js/ng-lazyload-image.svg)](https://badge.fury.io/js/ng-lazyload-image)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](/LICENSE)
-![Build Status](https://github.com/tjoskar/ng-lazyload-image/workflows/Node%20CI/badge.svg)
+![Build Status](https://github.com/tjoskar/ng-lazyload-image/workflows/CI/badge.svg)
 
 </div>
 
 <p align="center">
-  A super small libary for lazy loading images for Angular apps with zero dependencies
+  A small library for lazy loading images in Angular apps
 </p>
 
 ## 📝 Table of Contents
@@ -35,41 +35,82 @@ Visit this site: https://naughty-bose-ec1cfc.netlify.com
 
 ## ✅ Prerequisites <a name = "prerequisites"></a>
 
-The browser you are targeting need to have support of `WeakMap` and `String.prototype.includes`. If you need to support an older browser (like IE) you will need to include polyfill for `WeakMap` and `String.prototype.includes` (see https://github.com/zloirock/core-js for example).
+| ng-lazyload-image | Angular       | rxjs               |
+| ----------------- | ------------- | ------------------ |
+| 10.x              | 21, 22        | ^6.5.3 \|\| ^7.4.0 |
+| 9.x               | 11 to 13      | >=6                |
 
-Make also sure to inclue a pollyfill for [IntersectionObserver](https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API) if you need to target IE and want to use IntersectionObserver: https://github.com/w3c/IntersectionObserver/tree/master/polyfill
+Angular 21 and 22 (supported versions as of December 2026, see [Angular releases](https://angular.dev/reference/releases)). The package is compiled with Angular 21 and tested against 21 and the latest Angular.
+
+The browser you target needs `IntersectionObserver` (or you can use the [scroll listener](#scroll-listener)).
 
 ## ⬇️ Install <a name = "install"></a>
-
-To install the package, just run:
 
 ```
 $ npm install ng-lazyload-image
 ```
 
-or the following if you are using yarn
-
-```
-$ yarn add ng-lazyload-image
-```
-
 ## 🛠 Setup <a name = "libsetup"></a>
 
-Include the library in your module (see [app.module.ts](https://github.com/tjoskar/ng-lazyload-image/blob/master/example/src/app/app.module.ts)):
+### Standalone
 
-```javascript
+`LazyLoadImageDirective` is standalone. Import it in the components that use it:
+
+```ts
+import { Component } from '@angular/core';
+import { LazyLoadImageDirective } from 'ng-lazyload-image';
+
+@Component({
+  selector: 'app-image',
+  imports: [LazyLoadImageDirective],
+  template: `<img [defaultImage]="defaultImage" [lazyLoad]="image" />`,
+})
+export class ImageComponent {}
+```
+
+The defaults work without further setup. To change them (for example to use [custom hooks](#hooks) or `ScrollHooks`), add `provideLazyLoadImage` to your application config:
+
+```ts
+import { ApplicationConfig } from '@angular/core';
+import { provideLazyLoadImage, ScrollHooks } from 'ng-lazyload-image';
+
+export const appConfig: ApplicationConfig = {
+  providers: [provideLazyLoadImage(ScrollHooks)],
+};
+```
+
+`provideLazyLoadImage` takes a class that extends `Hooks`. Angular creates it, so it can inject services; in that case decorate the class with `@Injectable()`. See [app.config.ts](./example/src/app/app.config.ts) in the example app.
+
+### NgModule
+
+`LazyLoadImageModule` is still available:
+
+```ts
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
-import { LazyLoadImageModule } from 'ng-lazyload-image'; // <-- import it
+import { LazyLoadImageModule } from 'ng-lazyload-image';
 import { AppComponent } from './app.component';
 
 @NgModule({
   declarations: [AppComponent],
-  imports: [BrowserModule, LazyLoadImageModule], // <-- and include it
+  imports: [BrowserModule, LazyLoadImageModule],
   bootstrap: [AppComponent],
 })
 export class MyAppModule {}
 ```
+
+### Migrating from 9.x
+
+Breaking changes:
+
+- **Angular 21 or newer.** Older Angular versions are not supported, stay on 9.x if you can't update.
+- **ESM only.** The package is published as ES2022 modules in partial Ivy format (built with ng-packagr 21). There is no UMD, ES5 or IE11 build.
+- **Default hooks are a root singleton.** `LazyLoadImageModule` no longer provides `LAZYLOAD_IMAGE_HOOKS`; `IntersectionObserverHooks` is the default, provided in root. In 9.x each import of the module created its own instance (for example one per lazy-loaded module), so state such as the observers is now shared by the whole app. A `{ provide: LAZYLOAD_IMAGE_HOOKS, useClass: ... }` in your providers still works, and now also applies when you import the module in a standalone component (this was [#569](https://github.com/tjoskar/ng-lazyload-image/issues/569)).
+- **Input type of `lazyLoad`.** The public type of `LazyLoadImageDirective.lazyImage` is now `string | null | undefined` (was `string`), so `[lazyLoad]="x | async"` type checks. Hooks still receive `attributes.imagePath` as `undefined` when there is no image, like before.
+- **Server side rendering.** The library no longer touches `window`, `navigator`, `IntersectionObserver` or `Image` on the server, and the bot check reads the user agent from the request. See [SSR](#server-side-rendering-ssr).
+- **`Hooks` class.** It has a new `setUserAgent` method and `SharedHooks` has a new `isServer` method. Subclasses that already define members with these names will clash.
+
+Other changes: `offset` accepts numeric strings (`offset="300"`), and the directive is standalone.
 
 ### IntersectionObserver
 
@@ -77,22 +118,18 @@ export class MyAppModule {}
 
 ### Scroll listener
 
-You can easily swtich from IntersectionObserver to scroll listener by using the `scrollHooks`:
+You can switch from IntersectionObserver to a scroll listener with `ScrollHooks`:
 
-```javascript
-import { NgModule } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
-import { LazyLoadImageModule, LAZYLOAD_IMAGE_HOOKS, ScrollHooks } from 'ng-lazyload-image'; // <-- include ScrollHooks
-import { AppComponent } from './app.component';
+```ts
+import { ApplicationConfig } from '@angular/core';
+import { provideLazyLoadImage, ScrollHooks } from 'ng-lazyload-image';
 
-@NgModule({
-  declarations: [AppComponent],
-  imports: [BrowserModule, LazyLoadImageModule],
-  providers: [{ provide: LAZYLOAD_IMAGE_HOOKS, useClass: ScrollHooks }], // <-- Declare that you want to use ScrollHooks
-  bootstrap: [AppComponent],
-})
-export class MyAppModule {}
+export const appConfig: ApplicationConfig = {
+  providers: [provideLazyLoadImage(ScrollHooks)],
+};
 ```
+
+With NgModule, use `providers: [{ provide: LAZYLOAD_IMAGE_HOOKS, useClass: ScrollHooks }]`.
 
 See [hooks](#hooks) below for more information.
 
@@ -424,6 +461,8 @@ export class LazyLoadImageHooks extends IntersectionObserverHooks {
 export class MyAppModule {}
 ```
 
+In a standalone app, use `provideLazyLoadImage(LazyLoadImageHooks)` in your application config instead of the `providers` entry.
+
 You can even use other services by inject them. Lets say you want to use Angulars https class instead of `window.fetch`:
 
 ```ts
@@ -736,7 +775,9 @@ class LazyLoadImageHooks extends IntersectionObserverHooks {
 
 ### Server side rendering (SSR)
 
-If the incoming request is from a bot; it will set `[lazyLoad]` to `src` on the image (letting the browser loading the image right away). Useful if the bot don't understand javascript.
+If the incoming request is from a bot, it sets `[lazyLoad]` as `src` on the image (so the browser loads it right away). Useful if the bot doesn't run javascript.
+
+The bot check reads the `User-Agent` header from Angular's `REQUEST` token, which Angular's SSR (`@angular/ssr`) provides. If your server does not provide it, `isBot` returns `false` on the server. The library does not use `window`, `navigator`, `IntersectionObserver` or `Image` on the server.
 
 If the request is not from a bot (or if we can't decide), don't do anything and let the client fix the images (see below).
 

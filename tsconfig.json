@@ -1,9 +1,9 @@
 {
   "compilerOptions": {
     "declaration": true,
-    "target": "es5",
-    "module": "es2015",
-    "moduleResolution": "node",
+    "target": "ES2022",
+    "module": "ES2022",
+    "moduleResolution": "bundler",
     "noEmit": false,
     "noEmitOnError": true,
     "esModuleInterop": true,
@@ -15,15 +15,13 @@
     "strict": true,
     "rootDir": ".",
     "outDir": "dist",
-    "lib": ["dom", "es6"],
-    "suppressImplicitAnyIndexErrors": true
+    "lib": ["dom", "ES2022"],
+    "useDefineForClassFields": false
   },
   "compileOnSave": false,
   "include": ["./index.ts", "src/**/*.ts", "test/**/*.ts"],
   "exclude": ["node_modules", "dist", "compiled", "example/**/*.ts"],
   "angularCompilerOptions": {
-    "genDir": "dist",
-    "strictMetadataEmit": true,
-    "enableIvy": false
+    "compilationMode": "partial"
   }
 }
