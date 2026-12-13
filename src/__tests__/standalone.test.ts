@@ -68,3 +68,31 @@ describe('standalone usage', () => {
     expect(loadImageSpy).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('input types', () => {
+  it('passes undefined as imagePath for null (as in 9.x) and coerces offset to a number', () => {
+    const seen: any[] = [];
+    @Injectable()
+    class SpyHooks extends CustomHooks {
+      override onAttributeChange(attributes: any) {
+        seen.push(attributes);
+      }
+    }
+    @Component({
+      selector: 'app-inputs',
+      imports: [LazyLoadImageDirective],
+      template: '<img [lazyLoad]="image" offset="300" />',
+    })
+    class InputsComponent {
+      image: string | null = null;
+    }
+    loadImageSpy.mockClear();
+    TestBed.configureTestingModule({ providers: [provideLazyLoadImage(SpyHooks)] });
+    const img = render(InputsComponent);
+    expect(seen).toHaveLength(1);
+    expect(seen[0].imagePath).toBeUndefined();
+    expect(seen[0].offset).toBe(300);
+    expect(img.getAttribute('src')).toBeNull();
+    expect(loadImageSpy).not.toHaveBeenCalled();
+  });
+});

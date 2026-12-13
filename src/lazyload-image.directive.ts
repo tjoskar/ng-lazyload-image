@@ -1,4 +1,4 @@
-import { AfterContentInit, Directive, ElementRef, EventEmitter, Inject, Input, NgZone, OnChanges, OnDestroy, Optional, Output, PLATFORM_ID, REQUEST } from '@angular/core';
+import { AfterContentInit, Directive, ElementRef, EventEmitter, Inject, Input, NgZone, numberAttribute, OnChanges, OnDestroy, Optional, Output, PLATFORM_ID, REQUEST } from '@angular/core';
 import { never, Observable, ReplaySubject, Subscription } from 'rxjs';
 import { switchMap, take, tap } from 'rxjs/operators';
 import { lazyLoadImage } from './lazyload-image';
@@ -9,12 +9,12 @@ import { Attributes, Hooks, StateChange } from './types';
   selector: '[lazyLoad]',
 })
 export class LazyLoadImageDirective implements OnChanges, AfterContentInit, OnDestroy {
-  @Input('lazyLoad') lazyImage!: string; // The image to be lazy loaded
+  @Input('lazyLoad') lazyImage?: string | null; // The image to be lazy loaded (null and undefined are ignored, which is convenient together with `| async`)
   @Input() defaultImage?: string; // The image to be displayed before lazyImage is loaded
   @Input() errorImage?: string; // The image to be displayed if lazyImage load fails
   @Input() scrollTarget?: any; // Scroll container that contains the image and emits scoll events
   @Input() customObservable?: Observable<any>; // Pass your own event emitter
-  @Input() offset?: number; // The number of px a image should be loaded before it is in view port
+  @Input({ transform: numberAttribute }) offset?: number; // The number of px a image should be loaded before it is in view port
   @Input() useSrcset?: boolean; // Whether srcset attribute should be used instead of src
   @Input() decode?: boolean; // Decode the image before appending to the DOM
   @Input() debug?: boolean; // Will print some debug info when `true`
@@ -45,7 +45,8 @@ export class LazyLoadImageDirective implements OnChanges, AfterContentInit, OnDe
 
     this.propertyChanges$.next({
       element: this.elementRef.nativeElement,
-      imagePath: this.lazyImage,
+      // `null` is treated like `undefined`, as in 9.x
+      imagePath: (this.lazyImage ?? undefined) as string,
       defaultImagePath: this.defaultImage,
       errorImagePath: this.errorImage,
       useSrcset: this.useSrcset,
