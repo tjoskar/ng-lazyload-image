@@ -3,35 +3,24 @@
     "declaration": true,
     "target": "ES2022",
     "module": "ES2022",
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "noEmit": false,
     "noEmitOnError": true,
     "esModuleInterop": true,
     "noImplicitAny": true,
     "removeComments": true,
+    "emitDecoratorMetadata": true,
     "experimentalDecorators": true,
     "sourceMap": true,
     "strict": true,
     "rootDir": ".",
     "outDir": "dist",
-    "lib": [
-      "dom",
-      "ES2022"
-    ],
+    "lib": ["dom", "ES2022"],
     "useDefineForClassFields": false
   },
   "compileOnSave": false,
-  "include": [
-    "./index.ts",
-    "src/**/*.ts",
-    "test/**/*.ts"
-  ],
-  "exclude": [
-    "node_modules",
-    "dist",
-    "compiled",
-    "example/**/*.ts"
-  ],
+  "include": ["./index.ts", "src/**/*.ts", "test/**/*.ts"],
+  "exclude": ["node_modules", "dist", "compiled", "example/**/*.ts"],
   "angularCompilerOptions": {
     "compilationMode": "partial"
   }

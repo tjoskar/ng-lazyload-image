@@ -7,7 +7,6 @@ import { Attributes, Hooks, StateChange } from './types';
 
 @Directive({
   selector: '[lazyLoad]',
-  standalone: false,
 })
 export class LazyLoadImageDirective implements OnChanges, AfterContentInit, OnDestroy {
   @Input('lazyLoad') lazyImage!: string; // The image to be lazy loaded

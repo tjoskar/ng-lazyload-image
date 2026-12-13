@@ -1,11 +1,12 @@
 import { NgModule } from '@angular/core';
 import { LazyLoadImageDirective } from './lazyload-image.directive';
-import { IntersectionObserverHooks } from './intersection-observer-hooks/hooks';
-import { LAZYLOAD_IMAGE_HOOKS } from './token';
 
+/**
+ * Kept for backwards compatibility. The directive is standalone, so you can import
+ * `LazyLoadImageDirective` directly.
+ */
 @NgModule({
-  declarations: [LazyLoadImageDirective],
+  imports: [LazyLoadImageDirective],
   exports: [LazyLoadImageDirective],
-  providers: [{ provide: LAZYLOAD_IMAGE_HOOKS, useClass: IntersectionObserverHooks }],
 })
 export class LazyLoadImageModule {}
