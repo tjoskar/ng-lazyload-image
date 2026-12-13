@@ -1,4 +1,4 @@
-import { AfterContentInit, Directive, ElementRef, EventEmitter, Inject, Input, NgZone, OnChanges, OnDestroy, Output, PLATFORM_ID } from '@angular/core';
+import { AfterContentInit, Directive, ElementRef, EventEmitter, Inject, Input, NgZone, OnChanges, OnDestroy, Optional, Output, PLATFORM_ID, REQUEST } from '@angular/core';
 import { never, Observable, ReplaySubject, Subscription } from 'rxjs';
 import { switchMap, take, tap } from 'rxjs/operators';
 import { lazyLoadImage } from './lazyload-image';
@@ -27,12 +27,14 @@ export class LazyLoadImageDirective implements OnChanges, AfterContentInit, OnDe
   private hooks: Hooks;
   private uid: string;
 
-  constructor(el: ElementRef, ngZone: NgZone, @Inject(PLATFORM_ID) platformId: Object, @Inject(LAZYLOAD_IMAGE_HOOKS) hooks: Hooks) {
+  constructor(el: ElementRef, ngZone: NgZone, @Inject(PLATFORM_ID) platformId: Object, @Inject(LAZYLOAD_IMAGE_HOOKS) hooks: Hooks, @Optional() @Inject(REQUEST) request?: Request | null) {
     this.elementRef = el;
     this.ngZone = ngZone;
     this.propertyChanges$ = new ReplaySubject();
     this.hooks = hooks;
     this.hooks.setPlatformId(platformId);
+    // Only set during SSR. Lets the hooks recognize crawlers on the server.
+    this.hooks.setUserAgent(request?.headers?.get('user-agent') ?? undefined);
     this.uid = Math.random().toString(36).substr(2, 9);
   }
 
