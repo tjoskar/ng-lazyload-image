@@ -8,7 +8,7 @@
     "test": "jest",
     "build": "npm run clean && ng-packagr -p ng-package.json",
     "clean": "rm -rf dist",
-    "build:dev": "tsc && cp package.json package-lock.json dist"
+    "format:check": "prettier --check \"src/**/*.ts\" index.ts"
   },
   "repository": {
     "type": "git",
@@ -42,6 +42,7 @@
     "jest-preset-angular": "17.0.3",
     "marble-test": "3.1.1",
     "ng-packagr": "21.2.7",
+    "prettier": "2.8.8",
     "rxjs": "7.8.2",
     "simple-spy": "3.0.1",
     "typescript": "5.9.3",
